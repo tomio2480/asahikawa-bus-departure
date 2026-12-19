@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { DepartureBoard } from "./components/DepartureBoard";
 import { ExpiryWarning } from "./components/ExpiryWarning";
 import { DataAttribution, Footer } from "./components/Footer";
+import { HolidayServiceNotice } from "./components/HolidayServiceNotice";
 import { LoadingSpinner } from "./components/LoadingSpinner";
 import { type MapRoute, MapView } from "./components/MapView";
 import { RouteRegistration } from "./components/RouteRegistration";
@@ -161,6 +162,7 @@ function AppContent() {
 				</div>
 			</header>
 			<main className="container mx-auto p-4 space-y-6 flex-1">
+				<HolidayServiceNotice />
 				{loading && !error && <LoadingSpinner />}
 
 				{error && (

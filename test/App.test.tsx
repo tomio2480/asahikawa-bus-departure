@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { findA11yViolations } from "./a11y";
 
@@ -52,6 +52,7 @@ import App from "../src/App";
 afterEach(() => {
 	cleanup();
 	vi.restoreAllMocks();
+	vi.useRealTimers();
 	capturedMapRoutes = [];
 });
 
@@ -118,6 +119,67 @@ describe("App", () => {
 		});
 		render(<App />);
 		expect(screen.getByText(/DB load failed/)).toBeInTheDocument();
+	});
+
+	it.each([
+		["2026-12-27T14:59:59.999Z", false],
+		["2026-12-27T15:00:00.000Z", true],
+		["2027-01-03T14:59:59.999Z", true],
+		["2027-01-03T15:00:00.000Z", false],
+	])("日本時間の表示期間を判定する（%s）", (time, visible) => {
+		vi.useFakeTimers();
+		vi.setSystemTime(new Date(time));
+		setupDefaultMocks();
+		render(<App />);
+		expect(
+			Boolean(screen.queryByRole("heading", { name: "年末年始の運行案内" })),
+		).toBe(visible);
+	});
+
+	it("タブを開いたままでも表示期間の開始・終了が反映される", () => {
+		vi.useFakeTimers();
+		vi.setSystemTime(new Date("2026-12-27T14:59:59.999Z"));
+		setupDefaultMocks();
+		render(<App />);
+		const heading = () =>
+			screen.queryByRole("heading", { name: "年末年始の運行案内" });
+		expect(heading()).not.toBeInTheDocument();
+		act(() => vi.advanceTimersByTime(1));
+		expect(heading()).toBeInTheDocument();
+		act(() => vi.advanceTimersByTime(7 * 24 * 60 * 60 * 1000));
+		expect(heading()).not.toBeInTheDocument();
+	});
+
+	it("データ読み込みに失敗しても両社の公式案内を開ける", () => {
+		vi.useFakeTimers();
+		vi.setSystemTime(new Date("2027-01-02T00:00:00Z"));
+		setupDefaultMocks({
+			db: { db: null, error: new Error("DB load failed"), loading: false },
+		});
+		render(<App />);
+		expect(screen.getByRole("alert")).toHaveTextContent("DB load failed");
+		expect(
+			screen.getByRole("link", { name: "道北バスの年末年始の運行案内" }),
+		).toHaveAttribute(
+			"href",
+			"https://dohokubus.blogspot.com/2026/12/2026.html",
+		);
+		expect(
+			screen.getByRole("link", {
+				name: "旭川電気軌道の年末年始の運行案内（PDF）",
+			}),
+		).toHaveAttribute(
+			"href",
+			"https://www.asahikawa-denkikidou.jp/manage/wp-content/uploads/2026/12/shougatu_info_R8-9.pdf",
+		);
+		expect(
+			screen.getByRole("link", {
+				name: "1月2日の旭山動物園急行線の特別ダイヤ（PDF）",
+			}),
+		).toHaveAttribute(
+			"href",
+			"https://www.asahikawa-denkikidou.jp/manage/wp-content/uploads/2026/12/42special_2027.01.02.pdf",
+		);
 	});
 
 	it("経路データエラー時にエラーメッセージが表示される", () => {
