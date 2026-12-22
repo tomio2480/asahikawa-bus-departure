@@ -73,6 +73,14 @@ export function HolidayServiceNotice() {
 						</a>
 						{"）"}
 					</li>
+					<li>
+						<a
+							className="link"
+							href="https://note.com/furanotourism/n/nd260d20d3519"
+						>
+							ふらのバス御料線：1月1日運休（ふらの観光協会の案内）
+						</a>
+					</li>
 				</ul>
 			</div>
 		</section>

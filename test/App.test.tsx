@@ -150,7 +150,7 @@ describe("App", () => {
 		expect(heading()).not.toBeInTheDocument();
 	});
 
-	it("データ読み込みに失敗しても両社の公式案内を開ける", () => {
+	it("データ読み込みに失敗しても各社の公式案内を開ける", () => {
 		vi.useFakeTimers();
 		vi.setSystemTime(new Date("2027-01-02T00:00:00Z"));
 		setupDefaultMocks({
@@ -180,6 +180,11 @@ describe("App", () => {
 			"href",
 			"https://www.asahikawa-denkikidou.jp/manage/wp-content/uploads/2026/12/42special_2027.01.02.pdf",
 		);
+		expect(
+			screen.getByRole("link", {
+				name: "ふらのバス御料線：1月1日運休（ふらの観光協会の案内）",
+			}),
+		).toHaveAttribute("href", "https://note.com/furanotourism/n/nd260d20d3519");
 	});
 
 	it("経路データエラー時にエラーメッセージが表示される", () => {
